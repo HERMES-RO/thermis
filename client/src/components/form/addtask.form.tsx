@@ -13,6 +13,7 @@ import {
   FormMessage,
 } from "../ui/form";
 import { Input } from "../ui/input";
+import { AddTaskQuery } from "@/hooks/useTasks";
 const formSchema = z.object({
   task_name: z.string().nonempty("Please Enter Task Name"),
   // status: z.string().nonempty("Please Enter Password"),
@@ -24,6 +25,8 @@ const formSchema = z.object({
 });
 
 const AddtaskForm = () => {
+    const addTask = AddTaskQuery();
+
   const initaial_from = useForm<tasksAPI_type>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -37,14 +40,12 @@ const AddtaskForm = () => {
   });
 
   const Submit_task = async (values: tasksAPI_type) => {
-    // const created_by = JSON.stringify(localStorage.getItem("user_id"));
-    // values.created_by = created_by;
-    const response_add_task = await add_task(values);
+ 
 
-    if (response_add_task.sucess === true) {
-      console.log("sucessfully added task");
-    } else {
-      console.log("error");
+    addTask.mutate(values, {onError:(error)=>console.log(error)})
+
+    if(addTask.isPending){
+      return <div>Loding...</div>
     }
   };
   return (

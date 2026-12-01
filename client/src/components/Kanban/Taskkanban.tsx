@@ -1,5 +1,4 @@
 import {
-  delete_task,
   update_task
 } from "@/apis/tasks/tasks.api";
 import { Badge } from "@/components/reui/badge";
@@ -16,9 +15,9 @@ import {
 } from "@/components/reui/kanban";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { GetTaskQuery, GetTaskTypeQuery } from "@/hooks/useTasks";
+import { DeleteTaskQuery, GetTaskQuery, GetTaskTypeQuery, useUpdateTask } from "@/hooks/useTasks";
 import { type tasksAPI_type, type tasksType } from "@/types/tasks/tasks.type";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Ellipsis, GripVerticalIcon } from "lucide-react";
 import { ComponentProps, useMemo, useState } from "react";
 import {
@@ -39,15 +38,8 @@ interface TaskCardProps extends Omit<
 }
 
 function TaskCard({ task, asHandle, isOverlay, ...props }: TaskCardProps) {
-  const handelDelete = async (taskId: string) => {
-    const reponse = await delete_task(taskId);
 
-    if (reponse.sucess === true) {
-      console.log("delted task");
-    } else {
-      console.log("not deleted");
-    }
-  };
+  const deleteTask = DeleteTaskQuery();
   const cardContent = (
     <Card>
       <CardContent className="space-y-2.5">
@@ -73,7 +65,7 @@ function TaskCard({ task, asHandle, isOverlay, ...props }: TaskCardProps) {
               <DropdownMenuContent>
                 <DropdownMenuGroup>
                   <DropdownMenuLabel>
-                    <Button onClick={() => handelDelete(task.id)}>
+                    <Button onClick={() =>task.id && deleteTask.mutate(task.id)} disabled={deleteTask.isPending}>
                       Delete
                     </Button>
                   </DropdownMenuLabel>
@@ -159,31 +151,13 @@ function TaskColumn({ value, tasks, isOverlay, ...props }: TaskColumnProps) {
 }
 
 export function TaskKanban() {
-  const [taskData, setTaskData] = useState<tasksAPI_type[]>([]);
-  const [taskTypes, setTaskTypes] = useState<tasksType[]>([]);
+  const queryClient = useQueryClient();
+  const taskQuery = useQuery(GetTaskQuery());
+  const typesQuery = useQuery(GetTaskTypeQuery());
+  const updateTask = useUpdateTask();
 
-const get_tasks = useQuery(GetTaskQuery());
-const get_task_type =useQuery(GetTaskTypeQuery())
-console.log(taskData , taskTypes)
-if(get_tasks.data && get_task_type.data){
-   setTaskData(get_tasks.data || []);
-  setTaskTypes(get_task_type.data || []);
-}
-  
-  // useEffect(() => {
-  //   const fetch_tasks_list = async () => {
-  //     const taskDataReponse = await get_tasks();
-  //     const taskTypeResponse = await get_task_type_data();
-  //     if (taskDataReponse.sucess === true && taskTypeResponse.sucess === true) {
-  //       setTaskData(taskDataReponse.data.data || []);
-  //       setTaskTypes(taskTypeResponse.data.data || []);
-  //     } else {
-  //       console.log(taskDataReponse.error || taskTypeResponse.error);
-  //     }
-  //   };
-
-  //   fetch_tasks_list();
-  // }, []);
+  const taskData = taskQuery.data ?? [];
+  const taskTypes = typesQuery.data ?? [];
 
   const columns = useMemo(() => {
     const empty_col = taskTypes.reduce<Record<string, tasksAPI_type[]>>(
@@ -214,9 +188,9 @@ if(get_tasks.data && get_task_type.data){
         return columnTasks.map((task) => ({ ...task, task_type: columnType }));
       },
     );
-
-    setTaskData(updatedTasks);
+ queryClient.setQueryData(GetTaskQuery().queryKey,updatedTasks);
   };
+
   const handleTaskMoved = async (
     finalColumns: Record<string, tasksAPI_type[]>,
     meta: KanbanCommitMeta<tasksAPI_type>,
@@ -224,22 +198,28 @@ if(get_tasks.data && get_task_type.data){
     if (meta.kind != "item" || meta.activeContainer === meta.overContainer)
       return;
 
-    const task = finalColumns[meta.overContainer][meta.overIndex];
+    const task = finalColumns[meta.overContainer]?.[meta.overIndex];
+    if(!task?.id) return;
     const newType = taskTypes.find((t) => t.title === meta.overContainer);
 
-    const response = await update_task(task.id as string, {
-      task_name: task.task_name,
-      description: task.description ?? undefined,
-      priority: task.priority,
-      assignee_to: task.assignee_to ?? undefined,
-      task_type: newType?.id, // undefined for "Draft", saved as NULL
-    });
-
-    if (!response.sucess) {
-      console.log(response.error);
-      handleColumnsChange(meta.previousValue);
-    }
+    updateTask.mutate({
+      taskId:task.id,
+      values:{
+        task_name:task.task_name,
+        description:task.description ?? undefined,
+        priority:task.priority,
+        assignee_to:task.assignee_to ?? undefined,
+        task_type:newType?.id,
+      }
+    }, {
+      onError:(error) =>{
+        console.log(error);
+        handleColumnsChange(meta.previousValue);
+      }
+    })
   };
+
+  if(taskQuery.isPending || typesQuery.isPending){return <div>Loading ...</div>};
   const typeMap = Object.fromEntries(taskTypes.map((t) => [t.id, t.title]));
   return (
     <Kanban
