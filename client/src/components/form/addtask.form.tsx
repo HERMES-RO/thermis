@@ -1,6 +1,6 @@
-import { add_task } from "@/apis/tasks/tasks.api";
+import { AddTaskQuery } from "@/hooks/useTasks";
 import type { tasksAPI_type } from "@/types/tasks/tasks.type";
-import { Button } from "@base-ui/react";
+// import { Button } from "@base-ui/react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import z from "zod/v3";
@@ -13,7 +13,7 @@ import {
   FormMessage,
 } from "../ui/form";
 import { Input } from "../ui/input";
-import { AddTaskQuery } from "@/hooks/useTasks";
+import { Button } from "../ui/button";
 const formSchema = z.object({
   task_name: z.string().nonempty("Please Enter Task Name"),
   // status: z.string().nonempty("Please Enter Password"),
@@ -49,13 +49,13 @@ const AddtaskForm = () => {
     }
   };
   return (
-    <Form {...initaial_from}>
-      <form onSubmit={initaial_from.handleSubmit(Submit_task)}>
+    <Form {...initaial_from} >
+      <form onSubmit={initaial_from.handleSubmit(Submit_task)} className="flex flex-col gap-3">
         <FormField
           control={initaial_from.control}
           name="task_name"
           render={({ field }) => (
-            <FormItem className="flex flex-col gap-1">
+            <FormItem className="flex flex-col">
               <FormLabel className="text-left text-sm">Email</FormLabel>
               <FormControl>
                 <Input placeholder="Task Name" {...field} />
@@ -70,8 +70,8 @@ const AddtaskForm = () => {
           name="description"
           render={({ field }) => (
             <FormItem className="flex flex-col gap-1">
-              <FormLabel className="text-left text-sm">description</FormLabel>
-              <FormControl>
+              <FormLabel className="text-left text-sm" >Description</FormLabel>
+              <FormControl itemType="text">
                 <Input placeholder="description" {...field} />
               </FormControl>
               <FormMessage />
@@ -84,8 +84,8 @@ const AddtaskForm = () => {
           name="priority"
           render={({ field }) => (
             <FormItem className="flex flex-col gap-1">
-              <FormLabel className="text-left text-sm">priority</FormLabel>
-              <FormControl>
+              <FormLabel className="text-left text-sm">Priority</FormLabel>
+              <FormControl className="rounded-lg bg-gray">
                <select {...field} className="h-9 px-2" >
                 <option value='high'>High</option>
                 <option value='medium'>Medium</option>
@@ -126,7 +126,7 @@ const AddtaskForm = () => {
           )}
         /> */}
 
-        <Button type="submit"> Create </Button>
+        <Button type="submit" disabled={addTask.isPending} className="mt-4 rounded-lg"> Create </Button>
       </form>
     </Form>
   );

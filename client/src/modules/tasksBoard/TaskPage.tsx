@@ -17,7 +17,7 @@ const TaskPage = () => {
               </Button>
             }
           />
-          <DialogContent className="sm:max-w-sm" >
+          <DialogContent className="sm:max-w-sm rounded-lg" >
             <AddtaskForm />
           </DialogContent>
         </Dialog>
