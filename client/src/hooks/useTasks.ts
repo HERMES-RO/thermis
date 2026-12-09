@@ -14,8 +14,9 @@ export const AddTaskQuery = () =>{
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn:(value:tasksAPI_type) => add_task(value),
-        onSettled:()=>queryClient.invalidateQueries({queryKey:["get_tasks"]})
+        onSettled:()=>queryClient.invalidateQueries({queryKey:["get_tasks"]}),
   })
+  
 }
 export const GetTaskTypeQuery = ()=>{
     return queryOptions({

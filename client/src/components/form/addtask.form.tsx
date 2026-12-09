@@ -42,7 +42,7 @@ const AddtaskForm = () => {
   const Submit_task = async (values: tasksAPI_type) => {
  
 
-    addTask.mutate(values, {onError:(error)=>console.log(error)})
+    addTask.mutate(values, {onError:(error)=>console.log(error),onSuccess:()=>initaial_from.reset()})
 
     if(addTask.isPending){
       return <div>Loding...</div>
@@ -56,8 +56,8 @@ const AddtaskForm = () => {
           name="task_name"
           render={({ field }) => (
             <FormItem className="flex flex-col">
-              <FormLabel className="text-left text-sm">Email</FormLabel>
-              <FormControl>
+              <FormLabel className="text-left text-sm">Task Name</FormLabel>
+              <FormControl itemType="text">
                 <Input placeholder="Task Name" {...field} />
               </FormControl>
               <FormMessage />
