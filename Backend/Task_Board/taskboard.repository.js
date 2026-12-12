@@ -3,7 +3,7 @@ const db = require("../config/db");
 
 const get_all_task = async () => {
   const query = `SELECT tasks.*, 
-        json_build_object('title', tt.title, 'color', tt.color) AS task_type
+        json_build_object('id',tt.id,'title', tt.title, 'color', tt.color) AS task_type
   FROM tasks
   LEFT JOIN task_type tt ON tasks.task_type = tt.id;
 `;
@@ -44,9 +44,9 @@ const update_task_query = async (values, task_id, update_user_id) => {
     values.description,
     values.priority,
     update_user_id.id,
-    values.assignee_to,
-    values.task_type,
-    values.status,
+    values.assignee_to || null,
+    values.task_type || null,
+    values.status || null,
     task_id,
   ]);
   return results;

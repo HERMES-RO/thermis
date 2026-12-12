@@ -27,6 +27,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
+import { Dialog, DialogContent, DialogTrigger } from "../ui/dialog";
+import UpdateTaskForm from "../form/UpdateTaskForm";
 
 interface TaskCardProps extends Omit<
   ComponentProps<typeof KanbanItem>,
@@ -40,11 +42,17 @@ interface TaskCardProps extends Omit<
 function TaskCard({ task, asHandle, isOverlay, ...props }: TaskCardProps) {
 
   const deleteTask = DeleteTaskQuery();
+ 
   const cardContent = (
+  
     <Card>
       <CardContent className="space-y-2.5">
+        <Dialog>
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
+            
+
+    
             <Badge
               variant={
                 task.priority === "high"
@@ -58,22 +66,35 @@ function TaskCard({ task, asHandle, isOverlay, ...props }: TaskCardProps) {
               {task.priority}
             </Badge>
 
-            <DropdownMenu>
+            <DropdownMenu >
               <DropdownMenuTrigger render={<Button variant="ghost" />}>
                 <Ellipsis />
               </DropdownMenuTrigger>
               <DropdownMenuContent>
                 <DropdownMenuGroup>
-                  <DropdownMenuLabel>
-                    <Button onClick={() =>task.id && deleteTask.mutate(task.id)} disabled={deleteTask.isPending}>
+                  <DropdownMenuLabel className="flex flex-col-reverse gap-1 mx-1 ">
+                         <Button onClick={() =>task.id && deleteTask.mutate(task.id)} disabled={deleteTask.isPending}>
                       Delete
                     </Button>
+
+                     <DialogTrigger
+            render={
+       
+           
+                       <Button>Update</Button>
+            }
+            />
+ 
+                 
                   </DropdownMenuLabel>
                   {/* <DropdownMenuItem>Profile</DropdownMenuItem> */}
                   {/* <DropdownMenuItem>Billing</DropdownMenuItem> */}
                 </DropdownMenuGroup>
               </DropdownMenuContent>
             </DropdownMenu>
+                  <DialogContent className="sm:max-w-sm rounded-lg" >
+            <UpdateTaskForm task={task}/>
+          </DialogContent>
           </div>
 
           <div className="line-clamp-1 text-sm font-medium text-left">
@@ -93,8 +114,10 @@ function TaskCard({ task, asHandle, isOverlay, ...props }: TaskCardProps) {
         )}
         
         </div> */}
+      </Dialog>
       </CardContent>
     </Card>
+    
   );
 
   return (

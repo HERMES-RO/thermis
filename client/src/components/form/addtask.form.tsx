@@ -14,15 +14,9 @@ import {
 } from "../ui/form";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
-const formSchema = z.object({
-  task_name: z.string().nonempty("Please Enter Task Name"),
-  // status: z.string().nonempty("Please Enter Password"),
-  description: z.string(),
-  priority: z.string(),
-  // created_by: z.string(),
-  assignee_to: z.string().optional(),
-  task_type: z.string().optional(),
-});
+import { formSchema } from "./TaskFormSchema";
+
+
 
 const AddtaskForm = () => {
     const addTask = AddTaskQuery();
@@ -51,6 +45,7 @@ const AddtaskForm = () => {
   return (
     <Form {...initaial_from} >
       <form onSubmit={initaial_from.handleSubmit(Submit_task)} className="flex flex-col gap-3">
+        <div className="text-center font-semibold text-[1.5rem]">Add Task</div>
         <FormField
           control={initaial_from.control}
           name="task_name"
