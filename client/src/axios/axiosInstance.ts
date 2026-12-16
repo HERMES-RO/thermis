@@ -23,11 +23,13 @@ app_axios_interface.interceptors.request.use(
   },
 );
 
-// app_axios_interface.interceptors.response.use(
-//   function onFullfilled(response) {
-//     return response;
-//   },
-//   async function onRejected(error) {
-//     const userId = localStorage.getItem("user_id");
-//   },
-// );
+let refreshPromises:Promise<void> | null = null;
+
+const refresh_access_token =async () =>{
+  const res = await axios.post("/api/auth/refresh");
+  await cookieStore.set("access_token",res.data.jwt)
+};
+
+app_axios_interface.interceptors.response.use(
+  
+)

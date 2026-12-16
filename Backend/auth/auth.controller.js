@@ -7,6 +7,7 @@ const { user_login_schema } = require("./auth.validation");
 const { contains_emoji } = require("../utils/emoji.checker");
 const { findAllUsers } = require("../users/user.repository");
 const { error } = require("console");
+const { STATUS_CODES } = require("http");
 
 const login = async (req, res) => {
   const user_login_body = req.body;
@@ -100,38 +101,16 @@ const signup = async (req, res) => {
 };
 
 const refresh_token_generator = async (req, res) => {
-  try {
-    const get_refreshtoken_cookies = req.cookies;
-    const { user_id } = req.body;
-    if (!get_refreshtoken_cookies && !user_id) {
+      const get_refreshtoken_cookies = req.cookies?.id;
+    if (!get_refreshtoken_cookies) {
       return res
-        .status(StatusCodes.FORBIDDEN)
+        .status(StatusCodes.UNAUTHORIZED)
         .json({ message: "Unauthorized" });
     }
-    console.log("1");
-    jwt.verify(
-      get_refreshtoken_cookies.refreshToken,
-      process.env.REFRESH_SECRET_JWT_KEY,
-      async (error, decode) => {
-        console.log("2");
-        if (error) {
-          return res
-            .status(StatusCodes.BAD_REQUEST)
-            .json({ message: "Error", data: error });
-        } else {
-          const access_token = await jwt.sign(
-            { id: user_id },
-            process.env.SECRET_KEY,
-            {
-              expiresIn: "1h",
-            },
-          );
-
-          console.log(access_token);
-          return res.status(StatusCodes.OK).json({ jwt: access_token });
-        }
-      },
-    );
+  try {
+const decoded_refresh_token = jwt.verify(get_refreshtoken_cookies,process.env.REFRESH_SECRET_JWT_KEY);
+const access_token = jwt.sign({id:decoded_refresh_token.id},process.env.SECRET_KEY,{expiresIn:'1h'})
+return res.status(STATUS_CODES.OK).json({jwt:access_token})
   } catch (error) {
     return res
       .status(StatusCodes.INTERNAL_SERVER_ERROR)

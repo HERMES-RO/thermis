@@ -75,7 +75,6 @@ auth_routes.post("/signup", validated(signup_schema), auth_controller.signup);
 
 auth_routes.post(
   "/refresh",
-  validated(refresh_schema),
   auth_controller.refresh_token_generator,
 );
 

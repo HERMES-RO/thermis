@@ -13,6 +13,7 @@ import z from "zod/v3";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 import { login_api } from "@/apis/auth/auth.api";
+import { redirect } from "react-router-dom";
 
 const formSchema = z.object({
   email: z.string().email().nonempty("Please Enter Email"),
@@ -32,7 +33,7 @@ const Login_Form = () => {
     try {
       const response_login = await login_api(value);
       if (response_login.success === true) {
-        console.log("sucess");
+        redirect("/task");
       }
     } catch (error) {
       console.log(error);

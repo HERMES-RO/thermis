@@ -12,7 +12,7 @@ const signup_schema = Joi.object({
   phoneno: Joi.string().required(),
 });
 
-const refresh_schema = Joi.object({
-  user_id: Joi.string().required(),
-});
+// const refresh_schema = Joi.object({
+//   user_id: Joi.string().required(),
+// });
 module.exports = { login_schema, signup_schema, refresh_schema };
